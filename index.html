@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הקרב על הכנסת</title>
+<meta name="claude:search" content="הקרב על הכנסת: a 3D Head Soccer style football game in Hebrew with eight cartoon Israeli politicians, giant heads on tiny bodies, on a pitch in front of the Knesset. One minute matches against the computer, a seven match race to 61 seats, and a knockout cup. Every character has a filmed special power. Three difficulty levels, touch or keyboard. Cartoon satire.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{--blue:#1a4fe0;--red:#e8372c;--sun:#ffc91f;--ink:#101626;--paper:#fffaf0;color-scheme:light;--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}img,svg,#stage canvas{pointer-events:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#5fa9e6;font:500 16px/1.4 Rubik,Arial,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.scr{position:fixed;inset:0;display:none;z-index:5}
+[data-screen=menu] #menu,[data-screen=tour] #tour,[data-screen=pause] #pauseS,[data-screen=end] #endS{display:flex}
+#stage,#pads,#hud{display:none}
+[data-screen=play] :is(#stage,#hud),[data-screen=pause] #hud,[data-screen=end] #hud{display:block}[data-screen=play] #pads{display:block}
+/* loading */
+#load{position:fixed;inset:0;z-index:20;background:var(--blue);color:#fff;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:20px}
+#load h1{font:700 clamp(64px,14vw,120px)/.85 Karantina,Rubik;margin:0}
+#bar{width:min(320px,70vw);height:14px;background:#0d2f94;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;width:4%;background:var(--sun);border-radius:9px;transition:width .25s}
+/* menu */
+#menu{align-items:center;justify-content:flex-start;padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y}
+.card{width:min(440px,46vw);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);margin-block:auto}
+#menu h1{font:700 clamp(46px,14.5vh,116px)/.8 Karantina,Rubik;margin:0;color:#fff;text-shadow:0 5px 0 var(--ink),0 0 2px var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink)}
+[hidden]{display:none!important}
+#pick{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1.4vh,10px)}
+#pick button{display:grid;justify-items:center;background:var(--paper);border-radius:14px;padding:4px 2px 5px;box-shadow:0 3px 0 #0003;gap:0}
+#pick img,#pick i{width:clamp(42px,12.5vh,84px);aspect-ratio:1}#pick i{font:700 clamp(40px,12vh,80px)/1.1 Karantina,Rubik;color:var(--blue)}#pick b{font-weight:900;font-size:clamp(13px,3.4vh,17px);line-height:1.05}
+#pick [aria-pressed=true]{background:var(--sun);box-shadow:0 3px 0 var(--ink),0 0 0 3px var(--ink)}
+#pdesc{margin:0;background:#101626d9;color:#fff;border-radius:12px;padding:7px 12px;font-size:15px;line-height:1.3}#pdesc b{color:var(--sun)}
+.seg{display:flex;background:var(--paper);border-radius:14px;padding:4px;box-shadow:0 4px 0 #0003}.seg button{position:relative;flex:1 1 auto;min-height:44px;border-radius:11px;background:none;font-weight:700;padding:2px 6px;line-height:1.1}.seg button::after{content:'';position:absolute;inset:-4px 0}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#who button{font-size:15px}#who b{font-weight:900}#who [aria-pressed=true]{background:var(--blue)}#who [data-who=foe][aria-pressed=true]{background:var(--red)}
+.opts{display:flex;gap:10px}.opts .seg{flex:1}
+.go{background:var(--red);color:#fff;font:700 clamp(36px,8.5vh,54px)/1 Karantina,Rubik;border-radius:18px;min-height:60px;padding:8px 26px 4px;box-shadow:0 6px 0 #8d1710}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #8d1710}
+.sec{background:var(--paper);font-weight:700;border-radius:14px;min-height:48px;padding:8px 20px;box-shadow:0 4px 0 #0003}
+#cont{color:var(--ink)}#mdesc{text-align:center}
+/* tournament */
+#tour{background:linear-gradient(90deg,#101626f2 0 52%,#10162600 82%);align-items:center;justify-content:flex-start;padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y;color:#fff;direction:rtl}
+html[dir=rtl] #tour{background:linear-gradient(270deg,#101626f2 0 52%,#10162600 82%)}
+.tc{width:min(520px,54vw);margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.6vh,14px);text-align:center}#th{font:700 clamp(46px,14vh,110px)/.8 Karantina,Rubik;margin:0;color:var(--sun)}#tl{margin:0;font-weight:700}
+#tb{width:100%}#tb svg{width:100%;max-height:44vh;display:block}#tb circle{fill:#3a4566}#tb circle.m{fill:#5b90ff}#tb circle.n{fill:var(--sun);animation:seat .35s backwards}@keyframes seat{0%{fill:#3a4566;r:0}60%{r:6px}}#tb .ln{stroke:var(--sun);stroke-width:1.6;stroke-dasharray:3 3}#tb text{text-anchor:middle;fill:#fff;font-weight:900}#tb .big{font:700 40px Karantina,Rubik}#tb .of{font-size:11px;fill:#c7d0ea}
+.dots{display:flex;justify-content:center;gap:5px}.dots span{flex:1;max-width:56px;display:grid;justify-items:center;border-radius:10px;background:#28324f;padding:2px}.dots img{width:100%;max-width:44px;aspect-ratio:1}.dots small{font-weight:900;font-size:13px;min-height:1.2em;line-height:1.2}.dots .w{background:#17724a}.dots .l{background:#8a2320}.dots .c{background:var(--sun);color:var(--ink)}
+.br{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.br div{display:flex;flex-direction:column;justify-content:space-around;gap:6px}.br p{margin:0;display:grid;gap:2px}.br span{display:flex;align-items:center;gap:5px;background:#28324f;border-radius:8px;padding:1px 7px 1px 7px;min-height:clamp(24px,6.6vh,36px);font-size:14px}.br img{width:clamp(22px,6vh,32px)}.br b{flex:1;text-align:start;font-weight:700;white-space:nowrap}.br i{font-style:normal;font-weight:900}.br .me{background:var(--blue)}.br .x{opacity:.45}
+#tn{display:flex;align-items:center;justify-content:center;gap:10px}#tn img{width:clamp(40px,11vh,56px);margin:-6px 0 -2px}#tour .sec{color:var(--ink)}
+/* versus */
+#vs{position:fixed;inset:0;z-index:15;display:none;overflow:hidden;direction:ltr;background:var(--ink)}#vs.on,#vs.off{display:block}#vs.off{pointer-events:none;animation:vo .35s both}@keyframes vo{to{opacity:0;transform:scale(1.15)}}
+#vs div{position:absolute;inset:0;display:grid;place-items:center;align-content:center}#v0{background:var(--blue);clip-path:polygon(0 0,57% 0,43% 100%,0 100%);padding-right:50%}#v1{background:var(--red);clip-path:polygon(57% 0,100% 0,100% 100%,43% 100%);padding-left:50%}#vs.on #v0{animation:vl .4s cubic-bezier(.2,1.2,.4,1) both}#vs.on #v1{animation:vr .4s cubic-bezier(.2,1.2,.4,1) both}@keyframes vl{0%{transform:translateX(-100%)}}@keyframes vr{0%{transform:translateX(100%)}}
+#vs img{width:min(62vh,38vw);aspect-ratio:1}#vs b{font:700 clamp(54px,18vh,150px)/.8 Karantina,Rubik;color:#fff;text-shadow:0 5px 0 var(--ink);direction:rtl}#vs em{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(64px,22vh,170px)/1 Karantina,Rubik;color:var(--sun);-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;animation:slam2 .5s .25s both}@keyframes slam2{0%{opacity:0;transform:scale(3)}}
+#toast{position:fixed;z-index:30;bottom:24px;inset-inline:16px;margin:auto;width:fit-content;max-width:90vw;background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;display:none}#toast.on{display:block}
+.note{margin:0;font-size:13px;color:#fff;text-shadow:0 1px 3px #000c;font-weight:700}
+.turn,.keys{display:none}@media(hover:hover) and (pointer:fine){.keys{display:block}}
+/* hud */
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none;direction:ltr}
+.top{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(6px,1.6vw,18px);align-items:start;padding:var(--t) var(--r) 0 var(--l);max-width:1080px;margin:auto}
+.side{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center}.side.o{grid-template-columns:1fr auto}.side.o img{order:2}
+.side img{width:clamp(46px,14vh,74px);aspect-ratio:1;border-radius:50%;background:var(--c);border:3px solid #fff;object-fit:cover}
+.side div{display:grid;gap:3px}.side b{color:#fff;font-weight:900;font-size:clamp(15px,4vh,21px);line-height:1;text-shadow:0 2px 0 var(--ink),0 0 5px #0009}.side.o b{text-align:right}
+.pw{height:clamp(12px,3.4vh,18px);background:#101626;border:2.5px solid #fff;border-radius:9px;overflow:hidden}.pw i{display:block;height:100%;background:var(--c);transform-origin:left;transform:scaleX(0)}.side.o .pw i{transform-origin:right}
+.full .pw i{background:var(--sun);animation:bl .35s infinite alternate}@keyframes bl{to{background:#fff}}
+.mid{background:var(--ink);color:#fff;border-radius:14px;padding:4px 14px 2px;text-align:center;border:3px solid #fff}
+.mid p{margin:0;font:700 clamp(34px,10vh,54px)/.82 Karantina,Rubik;display:flex;gap:12px;justify-content:center}.mid span{font-weight:900;font-size:clamp(15px,4vh,20px);line-height:1.15;display:block;color:var(--sun)}.mid .hot{color:#ff7c6b}
+#small{position:absolute;top:calc(var(--t) + clamp(60px,18vh,92px));left:var(--l);display:flex;gap:8px;pointer-events:auto}[data-screen=pause] #small,[data-screen=end] #small{display:none}
+.ic{width:44px;height:44px;border-radius:50%;background:#101626b0;display:grid;place-items:center;padding:0}.ic svg{width:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#mute .x{display:none}#mute[aria-pressed=true] .x{display:block}#mute[aria-pressed=true] .w{display:none}
+/* scene text */
+#stage{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#stage::before,#stage::after{content:"";position:absolute;inset-inline:0;height:9vh;background:#000;transition:transform .25s}#stage::before{top:0;transform:translateY(-100%)}#stage::after{bottom:0;transform:translateY(100%)}#stage.cine{background:radial-gradient(ellipse 62% 78% at 50% 50%,transparent 45%,#060a1cc8)}#stage.cine::before,#stage.cine::after{transform:none}
+body:has(#stage.cine) :is(#hud,#pads){visibility:hidden}body:has(#stage.cine) #skip{display:block}
+#big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 clamp(90px,30vh,250px)/.8 Karantina,Rubik;color:#fff;-webkit-text-stroke:.075em var(--ink);paint-order:stroke fill;opacity:0;padding:0 4vw 6vh;will-change:transform,opacity}
+#big.on{animation:slam 1.25s both}#big.goal{color:var(--sun);animation-duration:1.9s}#big.vs{font-size:clamp(54px,17vh,130px)}#big.power{color:var(--sun);place-items:end center;padding-bottom:11vh;font-size:clamp(66px,23vh,190px)}#big.hit,#big.squash{color:#ff5a3c;rotate:-5deg;place-items:start center;padding-top:12vh}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}13%{opacity:1;transform:scale(.94)}20%{transform:scale(1.04)}27%,80%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.08)}}
+#big.hit{animation-duration:.75s}#big.squash{animation-duration:.85s}#big.power{animation-duration:1.1s}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}#flash.on{animation:fl .28s}@keyframes fl{0%{opacity:.85}}
+.bub{position:absolute;top:0;left:0;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 15px;font-weight:900;font-size:clamp(17px,5.2vh,30px);white-space:nowrap;direction:rtl}.bub::after{content:"";position:absolute;bottom:-11px;left:calc(50% - 8px);border:8px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
+#skip{display:none;position:fixed;z-index:6;bottom:calc(var(--b) + 2vh);left:var(--l);background:#ffffffe6;font-weight:700;border-radius:12px;min-height:44px;padding:6px 18px}
+/* touch */
+.pad{position:fixed;z-index:4;bottom:var(--b);display:flex;gap:12px;direction:ltr;touch-action:none}.pad.lt{left:var(--l)}.pad.rt{right:var(--r);align-items:flex-end}
+.pad button{width:var(--z);height:var(--z);border-radius:50%;background:#101626a6;border:3px solid #ffffffd9;color:#fff;font-weight:900;font-size:16px;display:grid;place-items:center;touch-action:none;--z:clamp(62px,19vh,84px)}
+.pad svg{width:46%;fill:#fff;pointer-events:none}.pad .dn{background:var(--sun);color:var(--ink)}.pad .dn svg{fill:var(--ink)}
+#bk{--z:clamp(70px,22vh,98px);background:#e8372cd9}#bk.dn{background:var(--sun)}
+#bp{--z:clamp(64px,20vh,88px);background:conic-gradient(var(--sun) var(--k,0deg),#101626c0 0);padding:0}#bp span{width:78%;height:78%;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-size:14px;direction:rtl;line-height:1.05;opacity:.75;pointer-events:none}#bp.full span{background:var(--sun);color:var(--ink);opacity:1}#bp.pop{animation:pp .5s infinite alternate}@keyframes pp{to{transform:scale(1.13)}}
+@media(hover:hover) and (pointer:fine){.pad:not(.force){display:none}}
+/* pause, end */
+#pauseS,#endS{background:#101626b8;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,16px);text-align:center;color:#fff;padding:20px;z-index:8}
+.scr h2:not(#th){font:700 clamp(70px,22vh,150px)/.8 Karantina,Rubik;margin:0;color:var(--sun)}#es{font:700 clamp(48px,14vh,90px)/.8 Karantina,Rubik;margin:0;direction:ltr}#endS img{width:clamp(84px,24vh,170px);aspect-ratio:1;border-radius:50%;background:#7cc0f0;border:4px solid #fff}#endS p{margin:0}#el{font-size:18px;font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}.row .sec{color:var(--ink)}
+@media(orientation:landscape) and (max-height:480px){.card{width:min(500px,56vw);gap:5px}#menu h1{font-size:13vh}#pick{gap:5px}#pick button{padding:2px 2px 3px;border-radius:10px}#pick img,#pick i{width:10.5vh}#pick i{font-size:10vh}#pick b{font-size:13px}.note.sat{position:fixed;left:var(--l);bottom:6px;max-width:40vw;font-size:11px}.seg{padding:3px;border-radius:12px}.seg button{min-height:38px;font-size:14px}.opts{gap:6px}.go{min-height:50px;padding-block:5px 1px;font-size:38px}#pdesc{font-size:14px;padding:5px 10px}#mdesc{display:none}#tl{font-size:14px}#tour .go{min-height:46px;font-size:34px}}
+@media(orientation:portrait){#menu{align-items:flex-start;justify-content:center}.card{width:100%;max-width:460px;min-height:100%;margin:0;gap:9px}#menu h1{text-align:center;font-size:clamp(60px,21vw,120px);margin-bottom:auto}#pick img,#pick i{width:clamp(48px,15vw,70px)}#tour,html[dir=rtl] #tour{background:linear-gradient(0deg,#101626f5 0 62%,#10162600 88%);align-items:flex-end;justify-content:center}.tc{width:100%;max-width:480px;margin:auto 0 0}#tb svg{max-height:34vh}.br b{font-size:12px}.br span{padding-inline:4px;gap:3px}#vs img{width:min(34vh,84vw)}#vs b{font-size:12vh}#vs em{font-size:13vh}#v0{clip-path:polygon(0 0,100% 0,100% 43%,0 57%);padding:0 0 54vh}#v1{clip-path:polygon(0 57%,100% 43%,100% 100%,0 100%);padding:54vh 0 0}@keyframes vl{0%{transform:translateY(-100%)}}@keyframes vr{0%{transform:translateY(100%)}}#big{font-size:30vw}#big.vs{font-size:17vw}#big.power{font-size:19vw}.top{gap:6px}.side img{width:46px}.pad{bottom:calc(var(--b) + 5vh)}.pad button{--z:clamp(58px,17vw,84px)}.turn{display:block}#bk{--z:clamp(64px,21vw,92px)}#bp{--z:clamp(60px,19vw,86px);position:absolute;right:4px;bottom:calc(100% + 12px)}.note{text-align:center}}
+@media(prefers-reduced-motion:reduce){#big.on{animation-name:fd}@keyframes fd{0%,100%{opacity:0}15%,80%{opacity:1}}#bp.pop,.full .pw i{animation:none}#flash{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-screen="load">
+<div id="load"><h1>הקרב על הכנסת</h1><div id="bar"><i></i></div><div id="loadt">פותחים את המליאה</div></div>
+<canvas id="c"></canvas>
+<div id="stage"><div id="big"></div><div id="flash"></div></div>
+<button id="skip" data-act="skip">דלג</button>
+<div id="hud"><div class="top">
+ <div class="side" id="h0" style="--c:#3f78ff"><img alt=""><div><b></b><div class="pw"><i></i></div></div></div>
+ <div class="mid"><p><span id="s0" style="all:unset">0</span><span style="all:unset">:</span><span id="s1" style="all:unset">0</span></p><span id="tm">60</span></div>
+ <div class="side o" id="h1" style="--c:#ff5a4d"><img alt=""><div><b></b><div class="pw"><i></i></div></div></div></div>
+ <div id="small"><button class="ic" data-act="pause" aria-label="הפסקה"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="ic" id="mute" data-act="mute" aria-label="קול"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="w" d="M17 9q2 3 0 6"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div></div>
+<div id="pads"><div class="pad lt"><button data-k="l" aria-label="שמאלה"><svg viewBox="0 0 24 24"><path d="M17 3L5 12l12 9z"/></svg></button><button data-k="r" aria-label="ימינה"><svg viewBox="0 0 24 24"><path d="M7 3l12 9-12 9z"/></svg></button></div>
+<div class="pad rt"><button data-k="p" id="bp"><span>כוח מיוחד</span></button><button data-k="j">קפיצה</button><button data-k="k" id="bk">בעיטה</button></div></div>
+<main class="scr" id="menu"><div class="card"><h1>הקרב על הכנסת</h1>
+<div class="seg" id="who"><button data-who="me">אני: <b id="wm"></b></button><button data-who="foe">יריב: <b id="wf"></b></button></div>
+<div id="pick"></div><p id="pdesc"></p>
+<div class="opts"><div class="seg" id="md"><button data-mode="one">משחק</button><button data-mode="race">61</button><button data-mode="cup">גביע</button></div><div class="seg" id="lv"></div></div>
+<p class="note" id="mdesc"></p><button class="go" data-act="play">למגרש!</button><button class="sec" id="cont" data-act="cont" hidden></button>
+<p class="note turn">הכי כיף כשהטלפון שוכב לרוחב</p><p class="note keys">מקלדת: חיצים לתזוזה ולקפיצה, רווח לבעיטה, X לכוח</p><p class="note sat">סאטירה מצוירת. כל הדמויות הן קריקטורות והכול בדיחה.</p></div></main>
+<section class="scr" id="tour"><div class="tc"><h2 id="th"></h2><div id="tb"></div><p id="tl"></p><div class="row"><button class="go" id="tn" data-act="next"></button><button class="go" id="tr" data-act="play" hidden>עוד פעם</button><button class="sec" data-act="menu">תפריט</button></div></div></section>
+<div id="vs"><div id="v0"><img alt=""><b></b></div><div id="v1"><img alt=""><b></b></div><em>נגד</em></div><div id="toast" role="status"></div>
+<section class="scr" id="pauseS"><h2>הפסקה</h2><div class="row"><button class="go" data-act="resume">ממשיכים</button><button class="sec" data-act="again">מהתחלה</button><button class="sec" data-act="menu">תפריט</button></div></section>
+<section class="scr" id="endS"><img id="ei" alt=""><h2 id="et"></h2><p id="es"></p><p id="el"></p><div class="row"><button class="go" id="ea" data-act="after">עוד משחק</button><button class="sec" id="em" data-act="menu">תפריט</button></div><p id="ew"></p></section>
+<script type="module" src="js/main.js"></script>
+</body></html>
