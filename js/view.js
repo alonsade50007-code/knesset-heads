@@ -13,6 +13,6 @@ export function makeView(R,near,far,cam){
  let k=1;const V=new THREE.Vector2();R.autoClear=false;
  const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,qc)};
  return{size(){R.getDrawingBufferSize(V);const h=Math.min(V.y,Math.max(220,Math.min(430,V.y*.5))),w=Math.round(V.x*h/V.y);A.setSize(w,Math.round(h));B.setSize(w,Math.round(h));k=h/430},
-  soft:1,
+  soft:.4,
   render(){R.setRenderTarget(A);R.clear();R.render(far,cam);const s=this.soft*k;if(s>.05){blur.uniforms.t.value=A.texture;blur.uniforms.d.value.set(s/A.width,0);pass(blur,B);blur.uniforms.t.value=B.texture;blur.uniforms.d.value.set(0,s/A.height);pass(blur,A)}
    R.setRenderTarget(null);R.clear();pass(comp,null);R.render(near,cam)}}}
