@@ -27,6 +27,7 @@ const shirtTex=(k,kit)=>canvasTex(512,256,(x,w,h)=>{x.fillStyle=kit.c1;x.fillRec
   if(kit.half){x.fillStyle=kit.half;x.fillRect(w/2,0,w/2,h)}
   if(kit.stripes){x.fillStyle=kit.stripes;for(let i=0;i<8;i++)x.fillRect(i*64,0,28,h)}
   x.fillStyle=kit.c2;x.fillRect(0,h-14,w,14);x.fillRect(0,0,w,20);
+  {const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(5,8,30,.5)');g.addColorStop(.34,'rgba(5,8,30,.12)');g.addColorStop(.6,'rgba(5,8,30,0)');g.addColorStop(1,'rgba(5,8,30,.22)');x.fillStyle=g;x.fillRect(0,0,w,h)}
   x.font='900 104px Rubik';x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle=kit.half?'#101626':kit.c1;x.fillStyle=kit.tc;
   for(const u of[0,w/2,w]){x.strokeText(k.num,u,h*.56);x.fillText(k.num,u,h*.56)}});
 

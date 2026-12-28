@@ -1,6 +1,7 @@
 // Joins many small still parts into a few big ones: far fewer draw calls, same picture.
 import * as THREE from 'three';
-const plain=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});plain.userData.shared=true;
+import {glow} from './util.js';
+const plain=glow(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),.06);plain.userData.shared=true;
 // rig: nodes that move on their own; parts are merged onto the closest one. keep: materials that change colour later.
 export function mergeParts(root,rig=[],keep=[]){root.updateMatrixWorld(true);const stop=new Set([root,...rig]),K=new Set(keep),bins=new Map();
  root.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.solo||Array.isArray(m.material))return;const mt=m.material;if(mt.map||mt.transparent||m.geometry.morphAttributes.position||m.geometry.drawRange.count<1e9)return;

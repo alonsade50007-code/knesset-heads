@@ -1,0 +1,29 @@
+// What a kick looks like: the ball stretches, leaves a streak, and the contact point flashes.
+import * as THREE from 'three';
+import {canvasTex,std,clamp,rng} from './util.js';
+const PI=Math.PI,TW=1024,TH=512;
+const pents=(x,w,h,line)=>{const pent=(u,v,r)=>{const sx=1/Math.max(.35,Math.sin(v*PI));for(const o of[-w,0,w]){x.beginPath();for(let i=0;i<5;i++){const a=i*2*PI/5-PI/2;x[i?'lineTo':'moveTo'](u*w+o+Math.cos(a)*r*sx,v*h+Math.sin(a)*r)}x.fill()}};for(let i=0;i<5;i++){pent(i/5,.35,48);pent(i/5+.1,.65,48)}x.fillRect(0,0,w,34);x.fillRect(0,h-34,w,34);x.strokeStyle=line;x.lineWidth=4.5;for(let i=0;i<5;i++)for(const o of[-w,0,w]){x.beginPath();x.moveTo(i/5*w+o,.35*h);x.lineTo((i/5+.1)*w+o,.65*h);x.lineTo((i/5+.2)*w+o,.35*h);x.moveTo(i/5*w+o,.35*h);x.lineTo(i/5*w+o,0);x.moveTo((i/5+.1)*w+o,.65*h);x.lineTo((i/5+.1)*w+o,h);x.stroke()}};
+const fill=(x,c)=>{x.fillStyle=c;x.fillRect(0,0,TW,TH)};
+// skins are prizes, see daily.js
+const SKIN={
+ classic:x=>{fill(x,'#fdfdfd');x.fillStyle='#17181f';pents(x,TW,TH,'#8f96a0')},
+ gold:x=>{const g=x.createLinearGradient(0,0,0,TH);g.addColorStop(0,'#fff0a8');g.addColorStop(.5,'#ffc91f');g.addColorStop(1,'#d98a00');fill(x,g);x.fillStyle='#9a5a00';pents(x,TW,TH,'#b87708')},
+ flag:x=>{fill(x,'#fff');x.fillStyle='#0b4bb3';for(const y of[.2,.68])x.fillRect(0,TH*y,TW,TH*.12);x.strokeStyle='#0b4bb3';x.lineWidth=11;for(let k=0;k<4;k++)for(const q of[1,-1]){x.beginPath();for(let i=0;i<3;i++){const a=-PI/2*q+i*2*PI/3;x[i?'lineTo':'moveTo']((k+.5)*TW/4+Math.cos(a)*50,TH/2+Math.sin(a)*50)}x.closePath();x.stroke()}},
+ melon:x=>{fill(x,'#4fae3c');const r=rng(5);x.strokeStyle='#17591f';x.lineCap='round';for(let i=0;i<12;i++){x.lineWidth=26+r()*16;x.beginPath();for(let y=-20;y<=TH+20;y+=26)x[y<0?'moveTo':'lineTo']((i+.5)*TW/12+(r()-.5)*30,y);x.stroke()}},
+ falafel:x=>{fill(x,'#a8672a');const r=rng(9),C=['#7c4416','#c98a42','#8f5320','#5f3210','#6f8a2c','#dca763'];for(let i=0;i<2600;i++){x.fillStyle=C[(r()*6)|0];x.globalAlpha=.75;x.beginPath();x.ellipse(r()*TW,r()*TH,3+r()*13,3+r()*8,r()*3,0,7);x.fill()}x.globalAlpha=1}};
+export function buildBall(BR){const G=new THREE.Group(),tx={},m=new THREE.Mesh(new THREE.SphereGeometry(BR,32,22),std('#fff',.3));G.add(m);G.m=m;G.sq=0;
+ G.skin=k=>{if(!SKIN[k])k='classic';m.material.map=tx[k]||=canvasTex(TW,TH,SKIN[k]);m.material.needsUpdate=true;G.cur=k};G.skin('classic');
+ // stretched along its flight, flattened for a moment by a hit
+ G.fly=(vx,vy,rot,dt)=>{const v=Math.hypot(vx,vy),a=v>1?Math.atan2(vy,vx):G.rotation.z,s=clamp((v-9)/12)*.2;G.sq=Math.max(0,G.sq-dt*8);const k=s-G.sq*.42;G.rotation.set(0,0,a);G.scale.set(1+k,1-k*.55,1-k*.3);m.rotation.set(0,0,rot-a)};
+ G.rest=()=>{G.scale.setScalar(1);m.rotation.set(0,0,0)};return G}
+export const ballIcon=k=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;SKIN[k](c.getContext('2d'));const o=document.createElement('canvas');o.width=o.height=96;const x=o.getContext('2d');x.beginPath();x.arc(48,48,46,0,7);x.clip();x.drawImage(c,TW*.32,TH*.14,TH*.72,TH*.72,0,0,96,96);const g=x.createRadialGradient(34,28,6,48,48,50);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,20,.5)');x.fillStyle=g;x.fillRect(0,0,96,96);return o.toDataURL()};
+export function makeJuice(scene,BR){const N=20,pos=new Float32Array(N*6),col=new Float32Array(N*8),ix=[];for(let i=0;i<N-1;i++){const a=i*2;ix.push(a,a+1,a+3,a,a+3,a+2)}
+ const g=new THREE.BufferGeometry(),pa=new THREE.BufferAttribute(pos,3),ca=new THREE.BufferAttribute(col,4);g.setAttribute('position',pa);g.setAttribute('color',ca);g.setIndex(ix);const tr=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}));tr.frustumCulled=false;tr.visible=false;scene.add(tr);
+ const P=[];let heat=0;const A=new THREE.Color('#ffffff'),H=new THREE.Color('#ffb21f'),H2=new THREE.Color('#ff4a1c'),c=new THREE.Color();
+ const st=canvasTex(256,256,(x,w)=>{x.translate(128,128);x.fillStyle='#fff';x.beginPath();for(let i=0;i<20;i++){const r=i%2?46:i%4?92:124,a=i/20*2*PI;x[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(0,0,8,0,0,60);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-128,-128,w,w)});
+ const hits=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:st,transparent:true,depthWrite:false}));m.visible=false;scene.add(m);return{m,l:0,s:1}});let hi=0;
+ return{hit(x,y,s){const h=hits[hi^=1];h.l=1;h.s=1.5+s*1.9;h.m.position.set(x,y,.55);h.m.rotation.z=Math.random()*6;h.m.material.color.set(s>.6?'#ffd23f':'#ffffff');heat=s>.6?1:0},
+  clear(){P.length=0;tr.visible=false;heat=0;for(const h of hits){h.l=0;h.m.visible=false}},
+  tick(dt,x,y,v,on){for(const h of hits){if(h.l<=0)continue;h.l-=dt*6;h.m.visible=h.l>0;const k=1-h.l;h.m.scale.setScalar(h.s*(.45+.75*(1-(1-k)*(1-k))));h.m.material.opacity=Math.min(1,h.l*1.6)}
+   heat=Math.max(0,heat-dt*1.5);for(const p of P)p.l-=dt*4.6;while(P.length&&P[P.length-1].l<=0)P.pop();const q=P[0];if(on&&v>9.5&&(!q||Math.hypot(q.x-x,q.y-y)>.12)){if(q&&Math.hypot(q.x-x,q.y-y)>3)P.length=0;P.unshift({x,y,l:1,a:clamp((v-9)/7),h:heat});if(P.length>N)P.pop()}
+   tr.visible=P.length>2;if(!tr.visible)return;for(let i=0;i<N;i++){const p=P[Math.min(i,P.length-1)],n=P[Math.min(i+1,P.length-1)],o=P[Math.max(0,Math.min(i-1,P.length-1))];let dx=o.x-n.x,dy=o.y-n.y;const d=Math.hypot(dx,dy)||1,w=BR*.92*Math.max(0,p.l)*(i>=P.length-1?0:1);dx/=d;dy/=d;pos.set([p.x-dy*w,p.y+dx*w,-.12,p.x+dy*w,p.y-dx*w,-.12],i*6);c.copy(A);if(p.h>0)c.lerp(p.l>.5?H:H2,Math.min(1,p.h*1.6));const a=p.a*p.l*(p.h>0?.95:.5);col.set([c.r,c.g,c.b,a,c.r,c.g,c.b,a],i*8)}pa.needsUpdate=ca.needsUpdate=true}}}

@@ -23,7 +23,8 @@ function tone(f0,f1,d,v,type='sine',at=0,dst){if(!A)return;const t=now()+at,o=A.
 function noise(d,v,type,f0,f1,at=0,q=.8,dst){if(!A)return;const t=now()+at,s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noiseB;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,.004,v,d);s.connect(f);f.connect(g);g.connect(dst||out);s.start(t,Math.random());s.stop(t+d+.05)}
 export const fx={
  say:voice,
- kick(p=1){tone(190,48,.16,.55*p);noise(.07,.35*p,'lowpass',2600,500)},
+ // s: how clean the strike was. leather slap on top, a body thump under it, and on a big one a deep boom with a rush of air
+ kick(p=1,s=.35){const q=.94+Math.random()*.12;tone((175+70*s)*q,46,.15+.06*s,(.5+.22*s)*p);noise(.028,(.3+.25*s)*p,'highpass',2600,2200);noise(.075,(.38+.2*s)*p,'bandpass',1500*q,420,.002,1.1);if(s>.6){tone(98,32,.3,.6*p,'sine',.006);noise(.32,.2*p,'bandpass',1100,260,.03,1.2)}},
  swing(){noise(.13,.12,'bandpass',700,2200,0,1.4)},
  bounce(p=.5){tone(240,120,.09,.28*p);noise(.03,.12*p,'highpass',1800,1800)},
  head(){tone(330,150,.1,.3);noise(.03,.16,'bandpass',1200,900)},
